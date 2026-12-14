@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPage, readForms } from "@bettercms-ai/next";
+import { getPage, readComponents, readForms } from "@bettercms-ai/next";
 import { BcmsBlocks } from "@bettercms-ai/next/blocks";
 import { SiteChrome } from "../components/SiteChrome";
 import { JsonLd } from "../components/JsonLd";
@@ -16,7 +16,7 @@ export function CmsPage({ slug }: { slug: string }) {
         {page?.blocks?.length ? (
           <>
             <JsonLd data={jsonLd({ title: page.title, metaTitle: page.metaTitle, metaDescription: page.metaDescription })} />
-            <BcmsBlocks blocks={page.blocks} forms={forms} turnstileSiteKey={turnstileSiteKey ?? undefined} />
+            <BcmsBlocks blocks={page.blocks} forms={forms} components={readComponents()} turnstileSiteKey={turnstileSiteKey ?? undefined} />
           </>
         ) : (
           <div>
