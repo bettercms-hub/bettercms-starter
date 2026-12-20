@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { readForms } from "@bettercms-ai/next";
-import { getSingleton, items, type NavLink, type Site } from "../lib/content";
+import { getForms, getSingleton, items, type NavLink, type Site } from "../lib/content";
 import { brandName } from "../lib/seo";
 import { NewsletterForm } from "./NewsletterForm";
 
@@ -35,7 +34,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
   const socials = items(site?.socials);
   /** The seeded Newsletter form. Matched by name: seeding mints fresh ids, so the id in the
    *  template JSON is never the id in a real project. */
-  const newsletter = readForms().forms.find((f) => /newsletter/i.test(f.name ?? ""));
+  const newsletter = getForms().forms.find((f) => /newsletter/i.test(f.name ?? ""));
 
   return (
     <>

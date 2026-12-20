@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
-import { getPage, readComponents, readForms } from "@bettercms-ai/next";
+import { getComponents, getForms, getPage, type SnapshotPage } from "./content";
 import { BcmsBlocks } from "@bettercms-ai/next/blocks";
 import { SiteChrome } from "../components/SiteChrome";
 import { JsonLd } from "../components/JsonLd";
 import { brandName, jsonLd, metadata as seoMetadata } from "./seo";
 
-/** Render a CMS page (Home/About/Contact) from the build snapshot, inside the site's chrome.
- *  The page's block tree is the body; a `form` block resolves against `readForms()`. */
-export function CmsPage({ slug }: { slug: string }) {
-  const page = getPage(slug);
-  const { forms, turnstileSiteKey } = readForms();
+/** Render a CMS page (Home/About/Contact, or any page by its path) inside the site's chrome.
+ *  The page's block tree is the body; a `form` block resolves against `getForms()`. */
+export function CmsPage({ slug, page = getPage(slug) }: { slug: string; page?: SnapshotPage }) {
+  const { forms, turnstileSiteKey } = getForms();
   return (
     <SiteChrome>
       <main id="main" className="page-body">
         {page?.blocks?.length ? (
           <>
             <JsonLd data={jsonLd({ title: page.title, metaTitle: page.metaTitle, metaDescription: page.metaDescription })} />
-            <BcmsBlocks blocks={page.blocks} forms={forms} components={readComponents()} turnstileSiteKey={turnstileSiteKey ?? undefined} />
+            <BcmsBlocks blocks={page.blocks} forms={forms} components={getComponents()} turnstileSiteKey={turnstileSiteKey ?? undefined} />
           </>
         ) : (
           <div>
@@ -33,8 +32,7 @@ export function CmsPage({ slug }: { slug: string }) {
 /** The route's <head>, page-over-site: per-page meta layered over the `site` global's SEO
  *  defaults (seoTitle / seoDescription / ogImage / twitterHandle), none of which the starter
  *  read before. `fallbackTitle` covers a page that isn't published yet. */
-export function pageMetadata(slug: string, fallbackTitle?: string): Metadata {
-  const page = getPage(slug);
+export function pageMetadata(slug: string, fallbackTitle?: string, page = getPage(slug)): Metadata {
   if (!page) return seoMetadata({ title: fallbackTitle ?? brandName() });
   return seoMetadata({ title: page.title, metaTitle: page.metaTitle, metaDescription: page.metaDescription });
 }

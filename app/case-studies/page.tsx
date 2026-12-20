@@ -1,14 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listEntries } from "../../lib/content";
+import { listEntries, loadContent } from "../../lib/content";
 import type { CaseStudyFields } from "../../lib/cms";
 import { SiteChrome } from "../../components/SiteChrome";
 import { brandName, metadata as seoMetadata } from "../../lib/seo";
 
-export const generateMetadata = (): Metadata =>
-  seoMetadata({ title: `Case studies — ${brandName()}`, metaDescription: `Selected work from ${brandName()}.` });
+export async function generateMetadata(): Promise<Metadata> {
+  await loadContent();
+  return seoMetadata({ title: `Case studies — ${brandName()}`, metaDescription: `Selected work from ${brandName()}.` });
+}
 
-export default function CaseStudiesIndex() {
+export default async function CaseStudiesIndex() {
+  await loadContent();
   const items = listEntries<CaseStudyFields>("case-study");
   return (
     <SiteChrome>

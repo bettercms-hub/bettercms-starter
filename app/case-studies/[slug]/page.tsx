@@ -2,18 +2,15 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { BcmsField } from "@bettercms-ai/next";
-import { listEntries, getEntry } from "../../../lib/content";
+import { getEntry, loadContent } from "../../../lib/content";
 import type { CaseStudyFields } from "../../../lib/cms";
 import { SiteChrome } from "../../../components/SiteChrome";
 import { JsonLd } from "../../../components/JsonLd";
 import { caseStudySchema, jsonLd, metadata as seoMetadata } from "../../../lib/seo";
 
-export function generateStaticParams() {
-  return listEntries<CaseStudyFields>("case-study").map((e) => ({ slug: e.slug }));
-}
-
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
+  await loadContent();
   const cs = getEntry<CaseStudyFields>("case-study", slug);
   if (!cs) return {};
   return seoMetadata({ title: cs.data.title, metaDescription: cs.data.summary });
@@ -21,6 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function CaseStudyPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  await loadContent();
   const cs = getEntry<CaseStudyFields>("case-study", slug);
   if (!cs) notFound();
 

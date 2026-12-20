@@ -1,9 +1,21 @@
 /** @type {import('next').NextConfig} */
-// Static export: BetterCMS hosting serves the build as static files, and the deploy Action
-// fetches content into bcms-content.json BEFORE `next build` (no API key at build time). All
+// Static export (the default): BetterCMS hosting serves the build as static files, and the deploy
+// Action fetches content into bcms-content.json BEFORE `next build` (no API key at build time). All
 // pages/entries resolve from that snapshot at build → a fully static `out/`.
+//
+// Server mode, opt in with BCMS_OUTPUT=server: a standalone Node server that renders every page on
+// request from content read at that request (lib/live-content.ts), so a publish or a new page shows
+// with no build. BetterCMS hosting runs it as a server app. Each mode builds its own files beside the
+// shared ones: `.server.tsx` is the catch-all route, which a static export cannot have (it knows no
+// path ahead); `.static.tsx` lists the slugs to export, which would make a server build's routes
+// static ones that refuse to render on request.
+const server = process.env.BCMS_OUTPUT === "server";
+
 export default {
-  output: "export",
+  output: server ? "standalone" : "export",
+  pageExtensions: server ? ["server.tsx", "tsx", "ts"] : ["static.tsx", "tsx", "ts"],
+  // lib/content.ts reads it to tell the two builds apart; the server's own environment never says.
+  env: { BCMS_SERVER_MODE: server ? "1" : "" },
   images: { unoptimized: true },
   // `npm run build:bcms` (what BetterCMS builds with) skips Next's type check: a deploy needs the
   // site, not the check, and `npm run build` — what CI and you run — still type-checks everything.

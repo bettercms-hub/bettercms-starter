@@ -66,3 +66,12 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      # Server mode (BCMS_OUTPUT=server): a standalone Node server that renders every page on request,
+      # what BetterCMS hosting runs as a server app. The test starts it against a stand-in delivery API
+      # and asks for a page and an entry the CMS gained after the build.
+      - name: Build (server mode)
+        run: npm run build:server
+
+      - name: Test (server mode)
+        run: npm run test:server

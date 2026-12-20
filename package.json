@@ -8,6 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "build:bcms": "BCMS_SKIP_TYPECHECK=1 next build",
+    "build:server": "BCMS_OUTPUT=server next build",
+    "test:server": "node --test test/server-mode.test.mjs",
     "start": "next start",
     "fetch-content": "node scripts/fetch-content.mjs",
     "test:integration": "vitest run"

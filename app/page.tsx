@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
+import { loadContent } from "../lib/content";
 import { CmsPage, pageMetadata } from "../lib/page";
 
-export const generateMetadata = (): Metadata => pageMetadata("home");
+export async function generateMetadata(): Promise<Metadata> {
+  await loadContent();
+  return pageMetadata("home");
+}
 
-export default function HomePage() {
+export default async function HomePage() {
+  await loadContent();
   return <CmsPage slug="home" />;
 }
