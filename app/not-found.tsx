@@ -1,13 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { SiteChrome } from "../components/SiteChrome";
+import { loadContent } from "../lib/content";
 import { brandName, metadata as seoMetadata } from "../lib/seo";
 
 /** The site had no 404 page at all — an unknown URL fell through to the host's default. */
-export const generateMetadata = (): Metadata =>
-  seoMetadata({ title: `Page not found — ${brandName()}`, metaDescription: "That page doesn’t exist." });
+export async function generateMetadata(): Promise<Metadata> {
+  await loadContent();
+  return seoMetadata({ title: `Page not found — ${brandName()}`, metaDescription: "That page doesn’t exist." });
+}
 
-export default function NotFound() {
+export default async function NotFound() {
+  await loadContent();
   return (
     <SiteChrome>
       <main id="main" className="notfound">

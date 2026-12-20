@@ -1,14 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { listEntries } from "../../lib/content";
+import { listEntries, loadContent } from "../../lib/content";
 import type { BlogPostFields } from "../../lib/cms";
 import { SiteChrome } from "../../components/SiteChrome";
 import { brandName, metadata as seoMetadata } from "../../lib/seo";
 
-export const generateMetadata = (): Metadata =>
-  seoMetadata({ title: `Blog — ${brandName()}`, metaDescription: `Writing from the ${brandName()} team.` });
+export async function generateMetadata(): Promise<Metadata> {
+  await loadContent();
+  return seoMetadata({ title: `Blog — ${brandName()}`, metaDescription: `Writing from the ${brandName()} team.` });
+}
 
-export default function BlogIndex() {
+export default async function BlogIndex() {
+  await loadContent();
   const items = listEntries<BlogPostFields>("blog-post");
   return (
     <SiteChrome>
